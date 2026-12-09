@@ -1,1 +1,0 @@
-if('serviceWorker' in navigator) {window.addEventListener('load', () => {navigator.serviceWorker.register('/lpb-map-v1/sw.js', { scope: '/lpb-map-v1/' })})}
