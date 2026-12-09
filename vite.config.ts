@@ -16,10 +16,17 @@ export default defineConfig(({ mode }) => {
       react(),
       VitePWA({
         registerType: 'autoUpdate',
-        includeAssets: ['icon.svg'],
+        injectRegister: null,
+        manifestFilename: 'manifest.json',
+        includeAssets: [
+          'icon.svg',
+          'apple-touch-icon.png',
+          'icon-192.png',
+          'icon-512.png',
+        ],
         manifest: {
-          name: 'Peta Titik Pelanggan',
-          short_name: 'Peta Titik',
+          name: 'LPB Map - Helper',
+          short_name: 'LPB Map',
           description:
             'Visualisasi titik lokasi pelanggan dari file Excel di peta, untuk petugas lapangan.',
           lang: 'id',
@@ -27,9 +34,21 @@ export default defineConfig(({ mode }) => {
           scope: base,
           display: 'standalone',
           orientation: 'portrait',
-          background_color: '#f1f5f9',
+          background_color: '#f8fafc',
           theme_color: '#0f766e',
           icons: [
+            {
+              src: 'icon-192.png',
+              sizes: '192x192',
+              type: 'image/png',
+              purpose: 'any maskable',
+            },
+            {
+              src: 'icon-512.png',
+              sizes: '512x512',
+              type: 'image/png',
+              purpose: 'any maskable',
+            },
             {
               src: 'icon.svg',
               sizes: 'any',
@@ -39,27 +58,34 @@ export default defineConfig(({ mode }) => {
           ],
         },
         workbox: {
-          globPatterns: ['**/*.{js,css,html,svg,woff2}'],
+          globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2}'],
           navigateFallback: `${base}index.html`,
           runtimeCaching: [
             {
-              // Map tiles: cache-first so the map keeps working offline in covered areas
+              // Map tiles: network-first so online always gets fresh tiles without getting stuck
               urlPattern: /^https:\/\/[a-c]\.tile\.openstreetmap\.org\/.*/i,
-              handler: 'CacheFirst',
+              handler: 'NetworkFirst',
               options: {
                 cacheName: 'osm-tiles',
-                expiration: { maxEntries: 5000, maxAgeSeconds: 60 * 60 * 24 * 30 },
+                networkTimeoutSeconds: 4,
+                expiration: { maxEntries: 500, maxAgeSeconds: 60 * 60 * 24 * 7 },
                 cacheableResponse: { statuses: [0, 200] },
               },
             },
             {
               urlPattern: /^https:\/\/server\.arcgisonline\.com\/.*/i,
-              handler: 'CacheFirst',
+              handler: 'NetworkFirst',
               options: {
                 cacheName: 'esri-satellite-tiles',
-                expiration: { maxEntries: 5000, maxAgeSeconds: 60 * 60 * 24 * 30 },
+                networkTimeoutSeconds: 4,
+                expiration: { maxEntries: 500, maxAgeSeconds: 60 * 60 * 24 * 7 },
                 cacheableResponse: { statuses: [0, 200] },
               },
+            },
+            {
+              // Real-time routing API: bypass cache completely
+              urlPattern: /^https:\/\/router\.project-osrm\.org\/.*/i,
+              handler: 'NetworkOnly',
             },
           ],
         },
